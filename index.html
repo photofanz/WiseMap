@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商業分析工具箱</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-color: #4338ca; /* Indigo 700 */
+            --brand-color-light: #6366f1; /* Indigo 500 */
+            --brand-color-dark: #3730a3; /* Indigo 800 */
+        }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        .main-nav-item { 
+            transition: all 0.2s ease-in-out; 
+            cursor: pointer; 
+            white-space: nowrap; 
+            border-bottom: 4px solid transparent;
+        }
+        .main-nav-item.active { 
+            color: var(--brand-color-dark); 
+            border-bottom-color: var(--brand-color); 
+        }
+        .main-nav-item:not(.active):hover { 
+            color: var(--brand-color-light); 
+            border-bottom-color: #a5b4fc; 
+        }
+        .content-section { display: none; }
+        .content-section.active { display: block; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .tool-card { transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+        .tool-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); }
+        .strategy-flow-box, .clear-node { transition: all 0.3s ease; }
+        #back-to-top { transition: opacity 0.3s, transform 0.3s; }
+        .modal-section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--brand-color-dark);
+            margin-bottom: 0.75rem;
+            padding-left: 0.75rem;
+            border-left: 4px solid var(--brand-color-light);
+        }
+        .soft-combo-title {
+            font-weight: 700;
+            color: #374151; /* gray-700 */
+            margin-top: 1rem;
+        }
+        .strategy-flow-box {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="bg-white/95 backdrop-blur-lg sticky top-0 z-40 shadow-md">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-center h-20">
+                <h1 class="text-2xl md:text-3xl font-bold text-indigo-900">商業分析工具箱</h1>
+            </div>
+             <nav class="flex overflow-x-auto border-b border-gray-200 -mx-4 px-4">
+                <a data-stage="1" class="main-nav-item flex-shrink-0 text-center py-4 px-4 sm:px-6 text-sm sm:text-base md:text-lg font-semibold">1. 釐清現況</a>
+                <a data-stage="2" class="main-nav-item flex-shrink-0 text-center py-4 px-4 sm:px-6 text-sm sm:text-base md:text-lg font-semibold">2. 擬定解決方案</a>
+                <a data-stage="2.5" class="main-nav-item flex-shrink-0 text-center py-4 px-4 sm:px-6 text-sm sm:text-base md:text-lg font-semibold">策略選擇 (選)</a>
+                <a data-stage="3" class="main-nav-item flex-shrink-0 text-center py-4 px-4 sm:px-6 text-sm sm:text-base md:text-lg font-semibold">3. 決策執行</a>
+            </nav>
+            <div class="p-4 bg-gray-50/80 -mx-4 px-4">
+                <input type="text" id="search-box" placeholder="搜尋商業模型 (例如: SWOT, 五力分析...)" class="w-full p-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-4 sm:p-6 lg:p-8">
+        <section id="stage-1" class="content-section">
+            <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-indigo-900 mb-2 text-center">第一階段：釐清現況</h2>
+                <p class="text-center text-gray-600 max-w-3xl mx-auto">此階段的目標是全面掃描內外部環境，識別關鍵變數與主要挑戰，為後續分析提供堅實的基礎資料與初步洞察。</p>
+            </div>
+            <div id="stage-1-tools" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+
+        <section id="stage-2" class="content-section">
+             <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-indigo-900 mb-2 text-center">第二階段：擬定解決方案</h2>
+                <p class="text-center text-gray-600 max-w-3xl mx-auto">在完成初步掃描後，此階段聚焦於「如何解決問題」。從選擇合適的分析哲學，到發想具體的、可評估的行動方案。</p>
+            </div>
+            <div id="stage-2-tools" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+        <section id="stage-2-5" class="content-section">
+             <div class="bg-white p-6 md:p-8 rounded-xl shadow-lg mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-indigo-900 mb-2 text-center">策略選擇 (選)</h2>
+                <p class="text-center text-gray-600 max-w-3xl mx-auto">此為**選用**階段。當遇到的核心問題是關於「選擇一個合適的策略定位」時，才需要聚焦此處的工具。否則，可直接跳過。</p>
+                 <div class="mt-8 p-4 border rounded-lg bg-gray-50">
+                    <h3 class="text-xl font-semibold text-indigo-700 mb-4 text-center">指導原則：互動式策略選擇流程</h3>
+                    <div class="p-4">
+                        <img src="public/images/strategy.jpg" alt="策略選擇流程圖" class="w-full h-auto rounded-lg shadow-md mx-auto max-w-4xl">
+                    </div>
+                </div>
+            </div>
+            <div id="stage-2-5-tools" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8"></div>
+        </section>
+
+        <section id="stage-3" class="content-section">
+             <div class="bg-white p-8 rounded-xl shadow-lg mb-8">
+                 <h2 class="text-2xl md:text-3xl font-bold text-indigo-900 mb-2 text-center">第三階段：決策執行</h2>
+                 <p class="text-center text-gray-600 max-w-4xl mx-auto">此階段的核心是確保策略得以落地。涵蓋了從方案評估、做出決策，到後續的執行、變革管理與成效檢視的完整閉環。</p>
+                 <div class="mt-8 p-4 border rounded-lg bg-gray-50">
+                    <h3 class="text-xl font-semibold text-indigo-700 mb-4 text-center">指導原則：CLEAR 動態決策心法</h3>
+                    <p class="text-center text-gray-500 text-sm mb-6">點擊下方各節點，查看詳細說明。</p>
+                    <div class="flex flex-col md:flex-row items-center justify-center space-y-2 md:space-y-0 md:space-x-2 text-center text-sm md:text-base">
+                        <div data-tool-id="clear_c" class="clear-node tool-card p-4 bg-gray-100 rounded-lg w-full md:w-1/5 hover:bg-indigo-100 cursor-pointer"><strong>C</strong>ontext<br>(情境)</div>
+                        <div class="text-2xl font-bold text-indigo-400">→</div>
+                        <div data-tool-id="clear_l" class="clear-node tool-card p-4 bg-gray-100 rounded-lg w-full md:w-1/5 hover:bg-indigo-100 cursor-pointer"><strong>L</strong>isten<br>(傾聽)</div>
+                        <div class="text-2xl font-bold text-indigo-400">→</div>
+                        <div data-tool-id="clear_e" class="clear-node tool-card p-4 bg-gray-100 rounded-lg w-full md:w-1/5 hover:bg-indigo-100 cursor-pointer"><strong>E</strong>xplore<br>(探索)</div>
+                        <div class="text-2xl font-bold text-indigo-400">→</div>
+                        <div data-tool-id="clear_a" class="clear-node tool-card p-4 bg-gray-100 rounded-lg w-full md:w-1/5 hover:bg-indigo-100 cursor-pointer"><strong>A</strong>ct<br>(行動)</div>
+                        <div class="text-2xl font-bold text-indigo-400">→</div>
+                        <div data-tool-id="clear_r" class="clear-node tool-card p-4 bg-gray-100 rounded-lg w-full md:w-1/5 hover:bg-indigo-100 cursor-pointer"><strong>R</strong>eview<br>(檢視)</div>
+                    </div>
+                 </div>
+             </div>
+             <div id="stage-3-tools" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </section>
+        
+        <p id="no-results" class="text-center text-gray-500 text-lg hidden">找不到符合條件的工具。</p>
+    </main>
+
+    <div id="modal-backdrop" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden"></div>
+    <div id="tool-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div id="modal-content" class="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto relative p-6 md:p-8">
+            </div>
+        </div>
+    </div>
+
+    <button id="back-to-top" title="返回頂部" class="fixed bottom-6 right-6 bg-indigo-600 text-white p-3 rounded-full shadow-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 opacity-0 transform translate-y-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" /></svg>
+    </button>
+
+<script>
+// Data Store
+const appData = {
+    tools: []
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+    const state = {
+        currentStage: '1',
+    };
+    
+    // DOM Elements
+    const navItems = document.querySelectorAll('.main-nav-item');
+    const stageSections = document.querySelectorAll('.content-section');
+    const modal = document.getElementById('tool-modal');
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    const modalContent = document.getElementById('modal-content');
+    const searchBox = document.getElementById('search-box');
+    const noResultsMsg = document.getElementById('no-results');
+    const backToTopBtn = document.getElementById('back-to-top');
+
+    // Data Initialization
+    const initializeData = () => {
+        appData.softData = {
+            s: { title: "S: Strategy (策略)", content: "過去談「產銷」，更多是局部技術和手段；新局勢下，勝負關鍵是「方向」。策略不再是老闆腦袋裡的計劃，更是跨組織共識、跨國協同和跨技術平臺的佈局。" },
+            o: { title: "O: Organization (組織發展)", content: "「人力資源」(HR)是舊名詞，因為它假定「人是資源」。新世代關鍵在於「組織發展」(OD)，它強調連結、共識和共進，讓「人力」變成「人本」，使成員成為共進者。" },
+            f: { title: "F: Finance (財務)", content: "財務在過去是「確保公司盈利、控制成本」，但新世代的意涵是「確保資源能在對的地方共振」，是跨國際、跨專案、跨周期的配置。它是佈局新型成長引擎和風險對沖的關鍵。" },
+            t: { title: "T: Technology (技術)", content: "過往談「研發」，是單向發展技術。今天，技術是一套共進體系，更是「平臺建設」，讓新技術和新思維快速疊加、共生、迭代，成為組織的共進引擎。" },
+            'S+F': { title: "策略 + 財務 (S+F): 投資與報酬", content: "這個組合關注策略目標與財務可行性如何協同。Amazon 創建 AWS，看似長期虧損，實則是策略目標與財務設計共同支持的結果。傳統企業常因短期報表壓力而放棄長期投入，正是缺乏此雙維協同視角。" },
+            'S+O': { title: "策略 + 組織 (S+O): 合併與收購", content: "當企業透過併購擴張，挑戰就不再只是策略判斷，而是策略與組織的雙維耦合。Facebook 收購 Instagram 時，關鍵在於保留其原生文化與決策自主權。若組織協同不佳，併購只會成為管理負擔。" },
+            'F+T': { title: "財務 + 技術 (F+T): 前沿技術商品化", content: "此組合關注技術如何證明商業可行性以吸引資金，以及資金如何持續投入以完成技術驗證。許多深科技新創徘徊於此「死亡之谷」：技術初步成熟，但缺乏清晰的融資策略而無法跨越最後一哩路。" },
+            'T+O': { title: "技術 + 組織 (T+O): 技術型組織的文化", content: "當公司擁有世界級的研發能力，卻未建立足以吸引並留住頂尖人才的組織文化，技術優勢也可能迅速流失。三星在手機事業轉型中，除了技術突破，更花了巨大心力調整研發組織文化，建立知識共享與協同。" },
+            'S+T': { title: "策略 + 技術 (S+T): 研發路線圖與策略卡位", content: "此組合關注技術研發如何支撐長期策略。華為堅持投入鉅額資金於 5G 和晶片研發，即便短期無法獲利，卻是其全球化策略與產業話語權的基石。缺乏此耦合，技術發展可能與市場脫節，策略也將淪為空中樓閣。" },
+            'F+O': { title: "財務 + 組織 (F+O): 激勵機制與人才資本", content: "關注財務資源如何設計成有效的組織激勵。Google 的『20% 時間』政策，允許工程師投入時間於個人感興趣的專案，這背後需要財務預算的支持，最終催生了 Gmail 等創新服務。好的財務組織設計，能將人力資源真正轉化為『人才資本』。" },
+        };
+        appData.tools = [
+            // STAGE 1: 釐清現況
+            { 
+                stage: '1', 
+                id: 'aixgs', 
+                name: 'AI-X-Gs 分析', 
+                author: '林益全', 
+                year: '2023', 
+                intro: '一個用於當代複雜環境下的宏觀分析框架，旨在透過 **AI** (認知助推器)、**X** (跨領域學習) 與 **Gs** (五大結構性力量) 的結合，提升決策者看清全局、跳脫「低頭拉磨」困境的能力。', 
+                howTo: [
+                    '此框架包含三大核心元素：',
+                    '**1. AI (人工智慧) - 認知助推器:**<br>將 AI 視為放大思考深度的槓桿，而非僅是效率工具。利用 AI 快速盤點政策風險、產業趨勢、消費者心理等，將過去需要數年經驗積累的洞察，在短時間內完成初步整理與評估，為決策提供更廣的格局。',
+                    '**2. X (Cross) - 跨領域學習:**<br>在專業深度之外，建立橫向結合知識的能力。當法律、經濟、心理、科技、文化的知識交織在一起時，才能發現新的問題與機會。這不是鼓勵樣樣通、樣樣鬆，而是有意識地每年接觸 1-2 個不熟悉的領域，打破知識壁壘。',
+                    '**3. Gs (五大結構性力量) - 時代羅盤:**<br>Gs 是判斷趨勢與方向的羅盤，它們是影響當代每一個體與組織的五股結構性力量。分析時，應思考自身業務與這五大力量的關聯性：<br> • **G**overnment (政府與政策): 政策法規的變動、產業補貼或監管的趨勢。<br> • **G**eopolitics (地緣政治): 國際關係、貿易戰、供應鏈重組帶來的風險與機會。<br> • **G**enerations (世代價值): 不同世代（如 Z 世代）的消費習慣、工作價值觀與文化認同的變遷。<br> • **G**ender (性別與平權): 性別平等、多元共融 (DEI) 議題如何影響品牌形象、人才吸引力與市場需求。<br> • **G**reen (綠色與永續): 氣候變遷、ESG、循環經濟對產業鏈、消費者偏好與企業永續經營的衝擊。'
+                ],
+                prerequisites: ['基本的好奇心與提問能力。', '願意接觸並學習不熟悉的領域。', '對AI工具有基礎的了解與使用能力。'], 
+                limitations: ['**AI 的侷限:** AI 的產出品質高度依賴提問的品質，且可能存在偏見或「幻覺」，需搭配批判性思維使用。', '**跨領域的挑戰:** 真正的跨領域整合需要時間，可能流於淺嚐輒止，而非深度洞察。', '**Gs 的複雜性:** 五大力量盤根錯節，難以進行精確的量化預測，更側重於提升決策的「韌性」而非「準確性」。'],
+                overlooked_aspects:['**內部視角缺乏:** 此框架強於外部掃描，但未直接提供分析企業內部資源與能力的工具。', '**行動方案的模糊性:** 分析結果是宏觀的，需要結合 S.O.F.T.、VRIO 等內部工具才能轉化為具體的行動計畫。'], 
+                optimization: ['**結合培根四假象:** 運用「劇場假象」等批判性思維工具，審視在各個 Gs 劇場中的主流敘事，避免被誤導。', '**結合 S.O.F.T. 分析:** 用 AI-X-Gs 掃描外部機會與威脅，再用 S.O.F.T. 診斷內部能力是否匹配。', '**動態追蹤:** 將 Gs 視為持續變化的雷達圖，定期掃描與更新，以保持對環境變化的敏感度。'],
+                case_study: {
+                    title: '核心理念：抬起頭，別只會拉磨',
+                    content: '這個框架的底層哲學是提醒我們，當規則改變時，單純的勤奮（拉磨）可能不足以帶來翻轉。許多最踏實、最專注於本業的人，反而最容易被新的商業典範或演算法忽略。<br><br>AI-X-Gs 思維的核心，就是鼓勵決策者從日常的重複勞動中「抬起頭」，看見磨盤以外的風景：看見 AI 帶來的認知槓桿，看見跨領域結合的創新機會，看見五大結構性力量正在如何重塑你所在的賽局。'
+                }
+            },
+            { stage: '1', id: 'pestel', name: 'PESTEL 分析', author: 'Francis J. Aguilar', year: '1967', intro: '一個宏觀環境分析框架，用來檢視影響企業的六大外部因素：**P**olitical (政治)、**E**conomic (經濟)、**S**ocial (社會)、**T**echnological (科技)、**E**nvironmental (環境) 與 **L**egal (法律)。', prerequisites:['明確的分析範疇：需先定義分析的目標市場、國家或區域。', '充足的資訊管道：需要蒐集來自新聞、政府報告、研究機構等多方面的資料。'], limitations:['**靜態快照：** 分析結果是特定時間點的快照，但外部環境變化迅速。', '**資訊過載：** 可能搜集到大量資訊，若無篩選能力，反而會迷失方向。', '**缺乏行動導向：** 分析結果多為宏觀趨勢描述，不直接提供具體的策略行動方案。'], overlooked_aspects:['**因素間的交互作用:** 模型將六大因素分開討論，但現實中它們是相互影響的（如科技發展影響法律，政治因素影響經濟）。', '**不同因素的權重:** 未提供方法來判斷哪個因素的影響力更大。'], optimization:['**權重評分:** 為不同因素的「影響程度」與「發生機率」評分，使其更具量化基礎。', '**情境結合:** 將 PESTEL 分析出的關鍵不確定因素，作為「情境規劃」的兩軸。']},
+            { stage: '1', id: 'porter5', name: '波特五力分析', author: 'Michael E. Porter', year: '1979', intro: '透過分析**供應商議價能力**、**購買者議價能力**、**新進入者的威脅**、**替代品的威脅**，以及**現有競爭者的競爭強度**這五種力量，來評估一個產業的結構與長期獲利潛力。', prerequisites: ['清晰的產業邊界定義：分析前必須明確界定「產業」的範疇。', '對產業鏈有基本認知。'], limitations: ['**靜態視角:** 模型是特定時間點的快照，難以捕捉快速變化的產業動態。', '**忽略合作與互補:** 過度強調競爭，忽略了企業間的合作與「互補品」（第六力）的價值。', '**產業邊界模糊化:** 在平台經濟與生態系趨勢下，傳統的產業邊界日益模糊。'], overlooked_aspects: ['**政府與法規的角色:** 模型未將政府政策、法規管制等「第七力」直接納入。', '**內部資源與能力:** 完全聚焦於外部環境，忽略了企業自身的資源與能力。', '**人的因素:** 未考慮到企業家精神、創新文化等非結構性因素。'], optimization: ['**引入第六力(互補品):** 分析那些能提升你產品/服務價值的互補品提供者。', '**動態分析:** 定期重新評估五力變化，繪製趨勢圖。', '**結合策略群組:** 在「現有競爭者」分析中，進一步用策略群組地圖來細分不同類型的對手。']},
+            { stage: '1', id: 'lifecycle', name: '產業生命週期', author: 'Raymond Vernon', year: '1966', intro: '將產業的發展比擬為生物的生命過程，通常分為**導入期、成長期、成熟期、衰退期**四個階段。每個階段在市場增長率、競爭強度、技術變化等方面都有不同特徵，因此需要採取不同的策略。', prerequisites:['需要有足夠的歷史數據（如銷售額、利潤）來判斷產業所處的階段。'], limitations:['**週期長度不一:** 不同產業的生命週期長短差異極大，難以預測。', '**可能出現再生:** 衰退期的產業可能因為技術創新或需求改變而迎來第二春，打破線性發展的假設。', '**忽略個體差異:** 模型描述的是產業的普遍規律，忽略了產業內不同企業的巨大差異。'], overlooked_aspects:['**政府政策的干預:** 政府的補貼或管制可能人為地延長或縮短某個階段。'], optimization:['**尋找第二曲線:** 在成熟期就應積極佈局新業務，尋找下一個增長點。', '**微觀層面結合:** 結合顧客採用曲線（創新擴散理論）來更細緻地分析市場動態。']},
+            { stage: '1', id: 'strategic_groups', name: '策略群組分析', author: 'Michael S. Hunt', year: '1972', intro: '將一個產業內的競爭者，根據其策略的相似性（如定價、品質、通路、品牌形象等）劃分為不同的群組。這有助於理解產業內的競爭格局，識別最直接的競爭對手。', prerequisites:['對產業內主要競爭者的策略有深入的了解。'], limitations:['**維度選擇的主觀性:** 選擇哪兩個變數作為繪製策略地圖的座標軸，會極大影響分析結果。', '**靜態呈現:** 策略地圖是靜態的，無法展現群組間的動態移動。'], overlooked_aspects:['**群組間的移動障礙:** 分析的重點不僅是劃分群組，更是要識別從一個群組移動到另一個群組的障礙是什麼。'], optimization:['**多維度嘗試:** 嘗試用不同的策略變數組合繪製地圖，以獲得更豐富的洞察。', '**動態分析:** 繪製不同時間點的策略地圖，觀察競爭對手的移動軌跡。']},
+            { stage: '1', id: 'scenario', name: '情境規劃', author: 'Pierre Wack (at Shell)', year: '1970s', intro: '一種策略思考工具，旨在透過構思並分析數種可能的、且邏輯一致的「未來情境」，幫助組織在高度不確定的環境下建立韌性與應對策略，其目的不是「預測」未來，而是「準備」好應對不同的未來。', prerequisites:['組織需要有開放的心態，願意接受未來不是單一路線的思維。', '需要一個跨職能的團隊共同參與，以帶來多元觀點。'], limitations:['**耗時耗力:** 一個完整的情境規劃專案可能需要數週甚至數月。', '**可能淪為紙上談兵:** 如果沒有將情境與實際的策略選項連結，分析就沒有意義。', '**不是預測工具:** 容易被誤解為預測工具，從而對結果產生錯誤的期待。'], overlooked_aspects:['**領先指標的設定:** 每個情境故事描述完成後，最關鍵的一步是設定「領先指標」，即當我們看到哪些信號時，就代表世界正朝著某個特定情境發展。'], optimization:['**策略選項組合:** 不要為每個情境制定一套完全獨立的策略，而是尋找在多數情境下都相對穩健的「核心策略」，再搭配針對特定情境的「對沖策略」。']},
+            { stage: '1', id: 'ecosystem', name: '生態系競爭策略', author: 'Ron Adner', year: '2012', intro: '主張企業的成功不僅取決於自身，更取決於其所在生態系中合作夥伴（如供應商、互補品提供者）的成功。分析時需超越傳統產業邊界，關注如何管理合作夥伴的依賴關係與共同創新的風險。', prerequisites:['需要有超越公司本位的系統性思維。'], limitations:['**複雜度高:** 生態系地圖可能非常複雜，涉及眾多參與者與依賴關係。', '**質化分析為主:** 較難進行精確的量化分析。', '**邊界定義更模糊:** 如何界定一個生態系的邊界本身就是一個挑戰。'], overlooked_aspects:['**採用鏈風險:** 不僅要考慮供應鏈，還要考慮「採用鏈」，即顧客要成功使用你的產品，還需要哪些互補品或服務到位？'], optimization:['**結合賽局理論:** 分析生態系中不同參與者的動機與利益衝突。', '**平台化思維:** 思考是否能將自身打造成為生態系的「平台」，制定規則並賦能其他參與者。']},
+            { stage: '1', id: 'value_net', name: '價值網分析', author: 'A. Brandenburger, B. Nalebuff', year: '1996', intro: '基於賽局理論，將企業的商業環境解構為四類關鍵參與者：**顧客(Customers)、供應商(Suppliers)、競爭者(Competitors)** 和 **互補者(Complementors)**。它強調企業應同時思考合作與競爭，特別是與「互補者」共創價值的可能性。', prerequisites:['需要有賽局理論的基本概念，理解「共創價值」(Co-opetition)的思維。'], limitations:['**概念較為抽象:** 相較於五力模型，價值網更像一個思維框架，而非具體的分析步驟。', '**忽略組織內部:** 與五力模型一樣，它主要關注外部環境。'], overlooked_aspects:['**尋找被低估的互補者:** 最有價值的策略洞察往往來自於發現並善用那些尚未被大眾注意到的互補者（例如，App開發者之於智慧手機平台）。'], optimization:['**改變賽局:** 分析的核心不僅是理解現狀，更是思考如何透過改變參與者、規則、價值觀等方式來「改變賽局」。']},
+            { stage: '1', id: 'jtbd', name: 'Jobs-to-be-Done (JTBD)', author: 'Clayton Christensen (普及者)', year: '~2003', intro: '一個深刻的創新理論，主張顧客不是購買產品/服務，而是「僱用」(hire) 它們來完成某項「待辦任務」(Job)。因此，創新的焦點應該是深入理解顧客的「待辦任務」及其背後的動機與情境，而非僅僅關注產品功能或顧客人口統計特徵。', prerequisites:['需要進行深度的質化研究，如用戶訪談，以挖掘顧客真實的「任務」。'], limitations:['**從洞察到產品的鴻溝:** 挖掘出 JTBD 只是第一步，如何將其轉化為成功的產品解決方案仍充滿挑戰。', '**適用性問題:** 對於情感性、表達性的消費（如奢侈品），JTBD 的解釋力可能較弱。'], overlooked_aspects:['**功能、情感與社會性任務:** 一個完整的「待辦任務」通常包含三個層面：功能性任務（我要完成什麼）、個人情感任務（我希望有什麼感受）、以及社會性任務（我希望別人如何看待我）。'], optimization:['**繪製任務地圖:** 將顧客完成一個「任務」的整個流程（從定義、定位、準備到執行、監控、完成）進行分解，從中尋找創新的機會點。', '**分析競爭範疇:** JTBD 重新定義了「競爭者」。例如，對於「通勤上班」這個任務，你的競爭者可能不是另一款車，而是捷運、Podcast 或在家工作。']},
+            { stage: '1', id: 'swot', name: 'SWOT 分析', author: 'Albert Humphrey', year: '1960s', intro: '從優勢(Strengths)、劣勢(Weaknesses)、機會(Opportunities)、威脅(Threats)四個維度評估企業的內外部情境。', prerequisites: ['需要對企業內部情況與外部市場有基本的了解。', '最好由一個多元背景的團隊共同進行，以避免單一視角的偏誤。'], limitations: ['**缺乏優先級:** SWOT分析本身不會告訴你哪個因素最重要。', '**定義模糊:** 「優勢」和「機會」有時難以區分。', '**靜態且主觀:** 是一張靜態快照，且評估標準可能非常主觀。'], overlooked_aspects: ['**因素的權重:** 未考慮到不同優勢或威脅的影響力大小可能天差地遠。', '**變化的速度:** 未能反映機會的短暫性或威脅的急迫性。'], optimization: ['**權重評分:** 為每個因素的重要性打分(1-5)，再乘以其影響程度(1-5)，得出加權分數以進行排序。', '**TOWS 交叉分析:** 將威脅(T)與機會(O)分別與優勢(S)和劣勢(W)進行交叉分析，發展出四種不同類型的策略。']},
+            { stage: '1', id: 'vrio', name: 'VRIO 框架', author: 'Jay B. Barney', year: '1991', intro: '一個從「資源基礎觀點」出發的內部析框架，用四個問題來判斷企業的資源與能力是否能構成可持續競爭優勢：它是否有**V**alue(價值)？是否**R**are(稀有)？是否難以**I**mitate(模仿)？是否被**O**rganization(組織)有效運用？', prerequisites:['需要先透過價值鏈分析等工具，識別出企業的關鍵資源與能力清單。'], limitations:['**回溯性偏誤:** 容易將成功企業的現狀當成原因，導致「先射箭再畫靶」的結論。','**內部視角過重:** 過度專注內部資源，可能忽略外部市場的顛覆性變化。'], overlooked_aspects:['**資源的動態性:** 今天的競爭優勢可能明天就消失，模型未能充分體現資源與能力的生命週期。'], optimization:['**反向分析:** 不僅分析自身，也用VRIO分析主要競爭對手，找出對手的弱點。','**結合動態能力觀:** 思考組織如何「學習」與「建立」新的VRIO資源，而不僅是盤點現有資源。']},
+            { stage: '1', id: 'value_chain', name: '價值鏈分析', author: 'Michael E. Porter', year: '1985', intro: '將企業的所有活動分解為一系列創造價值的過程，分為**主要活動**（如進料後勤、生產作業、出貨後勤、市場行銷、售後服務）和**支援活動**（如公司基礎設施、人力資源管理、技術發展、採購）。透過分析每個環節的成本與效益，找出建立競爭優勢的來源。', prerequisites:['需要對企業的運營流程有詳細的了解。','需要取得各個活動環節的成本數據，這在實務上可能很困難。'], limitations:['**數據獲取困難:** 企業內部各環節的成本數據通常是高度機密。','**線性思維的局限:** 價值鏈是線性的，較難描繪現代商業中複雜的、非線性的價值創造網絡。','**偏重內部:** 主要關注企業內部活動，對外部合作夥伴的價值創造著墨較少。'], overlooked_aspects:['**鏈結關係(Linkages):** 價值鏈分析的精髓不僅是分析單個活動，更是分析不同活動之間的「鏈結關係」，優化這些鏈結是降低成本或創造差異化的關鍵。'], optimization:['**擴展到價值系統(Value System):** 將分析範疇從單一企業的價值鏈，擴展到包含供應商、通路、顧客在內的整個「價值系統」。','**顧客視角代入:** 嘗試從顧客的角度走一遍價值鏈，思考在哪些環節能為顧客創造最大的價值。']},
+            { stage: '1', id: '7s', name: '麥肯錫 7S 框架', author: 'Tom Peters, Robert Waterman', year: '1980s', intro: '一個經典的組織診斷框架，主張一個成功的組織需要七個內部要素的協調一致。這七個要素分為「硬性三S」：**策略(Strategy)、結構(Structure)、制度(Systems)**，以及「軟性四S」：**共同價值觀(Shared Values)、技能(Skills)、風格(Style)、員工(Staff)**。', prerequisites:['需要對組織的運作有全面且深入的了解。'], limitations:['**診斷容易，執行難:** 框架能有效地指出問題所在（例如，策略與組織結構不一致），但沒有提供如何解決問題的具體方法。','**要素間關係複雜:** 七個要素之間是網狀的互動關係，很難釐清何者為因、何者為果。'], overlooked_aspects:['**共同價值觀的核心地位:** 在七個要素中，共同價值觀(Shared Values)是核心，它深刻影響著其他六個要素。變革若未能觸及價值觀層面，往往是徒勞的。'], optimization:['**結合變革管理理論:** 在診斷出不一致之處後，需結合科特八步驟等變革管理模型來規劃具體的改進行動。','**量化指標輔助:** 雖然軟性四S難以量化，但可以嘗試用員工滿意度調查、技能評估等方式來輔助判斷。']},
+            { stage: '1', id: 'core_comp', name: '核心競爭力', author: 'C.K. Prahalad, G. Hamel', year: '1990', intro: '指企業內部一系列能夠跨越多個市場、難以被競爭對手模仿、並對顧客價值有重大貢獻的**集體知識與技能**的組合。它不是單一的技術或產品，而是組織能力的根基。一個能力要成為核心競爭力，必須通過三項檢驗：**顧客價值、競爭獨特性、可延伸性**。', prerequisites:['需要有超越「事業單位」(SBU)的全局觀念，從整個公司的層面來思考能力。'], limitations:['**定義模糊且抽象:** 實務上很難精確界定什麼是、什麼不是核心競爭力。','**可能導致核心剛性(Core Rigidity):** 過度依賴過去成功的核心競爭力，可能使企業在面對環境變化時變得僵化，無法轉型。'], overlooked_aspects:['**核心競爭力 vs. 核心產品:** 核心競爭力是「根」，核心產品是「果」。例如，Honda 的核心競爭力是引擎技術，而非僅僅是摩托車或汽車。'], optimization:['**建立能力樹(Competence Tree):** 將公司的能力以樹狀結構視覺化，從根（核心競爭力）到幹（核心產品）再到葉（最終產品），以利於溝通與規劃。','**動態能力培養:** 企業不僅要利用現有的核心競爭力，更要建立一種能夠持續學習、整合、並建立新核心競爭力的「動態能力」。']},
+            { stage: '1', id: 'ambidextrous', name: '雙元型組織分析', author: 'Michael Tushman, Charles O\'Reilly', year: '1996', intro: '主張一個能夠長期成功的組織，必須具備兩種看似矛盾但同等重要的能力：**利用(Exploitation)** 現有成熟業務以追求效率與利潤，以及**探索(Exploration)** 新興機會以確保未來增長。分析的核心在於診斷組織是否在這兩種能力之間取得平衡，並設計合適的組織結構來支持這種「雙元性」。', prerequisites:['適用於面臨成熟業務衰退與新興機會挑戰的企業。','需要高層領導有處理內在矛盾與衝突的智慧與決心。'], limitations:['**執行難度極高:** 在同一個組織內同時追求效率與創新，容易引發資源分配的內部鬥爭與文化衝突。','**整合的失敗風險:** 探索性業務如何與現有業務進行整合，是一個巨大的挑戰。'], overlooked_aspects:['**高層領導的雙元能力:** 雙元型組織的成功，關鍵在於高層領導團隊自身也必須是「雙元的」，既能管理好當下的營運，又能為未來的不確定性佈局。'], optimization:['**結構性雙元:** 設立一個獨立於現有業務體系的創新單位（如Google X），給予其不同的資源、流程與考核標準。','**情境性雙元:** 培養組織內的員工能根據任務的不同，在「利用」與「探索」兩種模式之間靈活切換。這對組織文化的要求更高。']},
+            
+            // STAGE 2: 擬定解決方案
+            { stage: '2', id: 'soft', name: 'S.O.F.T. 分析', author: '林益全', year: '2022', intro: '一個整合性的內部分析框架，主張企業的長期成功來自 **S**trategy (策略)、**O**rganization (組織)、**F**inance (財務) 與 **T**echnology (技術) 四個維度的動態耦合與協同。它超越了傳統的部門思維，強調四者之間的共振關係。', viz: 'soft_diagram', prerequisites:['對企業的策略、組織、財務、技術四個面向有較全面的了解。'], limitations:['**概念性強:** 較偏向一種分析哲學，需要搭配其他工具才能產出具體方案。','**內部導向:** 聚焦於內部四要素的協同，對外部競爭環境的著墨較少。'], overlooked_aspects:['**領導者的角色:** 四要素的成功耦合，極大程度上依賴於高層領導者的整合能力與決心。'], optimization:['**作為診斷儀表板:** 定期檢視四個維度是否失衡，例如策略很宏大，但組織能力跟不上。','**結合 AI-X-Gs:** 用 AI-X-Gs 分析外部環境，再用 S.O.F.T. 診斷內部能力是否匹配。']},
+            { stage: '2', id: 'ansoff', name: '安索夫矩陣', author: 'Igor Ansoff', year: '1957', intro: '一個經典的企業成長策略框架，透過「產品」（現有/新增）和「市場」（現有/新增）兩個維度，劃分出四種主要的成長路徑：**市場滲透、市場開發、產品開發、多角化**。', prerequisites:['企業有明確的增長需求。'], limitations:['**忽略執行細節:** 矩陣僅指出方向，未說明如何執行。','**過於簡化:** 未考慮到不同策略路徑之間的協同或衝突。','**未直接考慮競爭:** 是一個內部視角的成長規劃工具。'], overlooked_aspects:['**風險遞增:** 從市場滲透到多角化，策略的風險與不確定性是逐步增加的。'], optimization:['**分析能力差距:** 在選擇一個路徑後，需進一步分析企業目前的能力與所需能力之間的差距。','**相關性分析:** 在考慮多角化時，需深入分析新業務與現有業務在技術、市場、管理等方面的相關性，相關性越高，成功率通常也越高。']},
+            { stage: '2', id: 'blue_ocean', name: '藍海策略', author: 'W. Chan Kim, R. Mauborgne', year: '2004', intro: '主張透過「價值創新」來開創無人競爭的全新市場空間（藍海），而非在現有市場（紅海）中進行血腥的價格戰。核心工具是「四項行動框架」：消除、減少、提升、創造。', prerequisites:['願意挑戰產業內既有的成功法則與思維定勢。','需要對顧客（尤其是「非顧客」）的需求有深刻的洞察。'], limitations:['**藍海難尋且短暫:** 找到真正的藍海非常困難，且一旦成功，很快會吸引模仿者進入，使藍海變紅。','**執行風險高:** 開創新市場通常意味著更高的市場教育成本與不確定性。'], overlooked_aspects:['**組織轉型的難度:** 執行藍海策略往往需要組織內部文化、流程、KPI的根本性變革，這比提出創意本身更難。'], optimization:['**聚焦非顧客:** 將分析重心從現有顧客轉向三類「非顧客」（即將流失的、拒絕的、未被開發的），從他們身上尋找靈感。','**建立進入障礙:** 在開創藍海的同時，思考如何建立專利、品牌、生態系等壁壘，延長藍海的週期。']},
+            { stage: '2', id: 'issue_tree', name: '議題樹/邏輯樹', author: 'Barbara Minto (在麥肯錫普及)', year: '1970s', intro: '一種強大的結構化思考工具，遵循 **MECE (Mutually Exclusive, Collectively Exhaustive)** 原則，將一個複雜的核心問題，層層分解為更小的、更易於分析和解決的子問題。其樹狀結構有助於確保思考的嚴謹性與完整性。', prerequisites:['需要有一個明確定義的核心問題作為樹的頂點。'], limitations:['**分解方式非唯一:** 同一個問題可以有多種分解方式，選擇哪一種取決於分析的目的。','**可能耗費大量心力:** 對於非常複雜的問題，議題樹可能變得非常龐大。'], overlooked_aspects:['**假設驅動:** 最高效的使用方式是「假設驅動」，即在分解的過程中，優先針對最可能存在問題的分支，提出假設並進行驗證，而非漫無目的地分析所有分支。'], optimization:['**結合框架:** 在分解問題時，可以套用現有的商業框架（如4P、五力分析）來作為第一層分解的結構，以提高效率。']},
+            { stage: '2', id: '3horizons', name: '成長三層次', author: 'McKinsey (Baghai, Coley, White)', year: '1999', intro: '一個將企業的成長計畫進行分類管理的框架，主張企業應同時佈局三個層次的業務：**第一層次** (捍衛與擴展核心業務)、**第二層次** (建立今天的新興業務)、**第三層次** (創造明天的未來選項)。', prerequisites:['適用於尋求可持續增長的成熟企業。'], limitations:['**資源分配的挑戰:** 如何在確保第一層次利潤的同時，為充滿不確定性的第二、三層次提供足夠的資源，是內部管理的一大挑戰。','**第二層次的死亡之谷:** 新興業務最容易在從「探索」到「規模化」的過程中失敗。'], overlooked_aspects:['**差異化管理:** 三個層次的業務需要完全不同的管理模式、人才與KPI。不能用管理第一層次的方式來管理第三層次。'], optimization:['**建立獨立的創新組織:** 將第二、三層次的業務交由相對獨立的團隊負責，給予其更大的自主權。','**高層作為「創投家」:** 高層領導的角色類似於創投家，需要學會管理一個包含不同風險與回報特性的「投資組合」。']},
+            { stage: '2', id: 'bmc', name: '商業模式畫布', author: 'A. Osterwalder, Y. Pigneur', year: '2008', intro: '一個用九個構成要素（客戶細分、價值主張、通路、顧客關係、收益流、關鍵資源、關鍵活動、關鍵合作夥伴、成本結構）來描述、設計與檢驗一個商業模式的視覺化框架。', prerequisites:['需要對商業模式的各個環節有基本的概念。'], limitations:['**缺乏外部環境視角:** 畫布本身不包含競爭、市場趨勢等外部因素。','**靜態描述:** 它描述的是一個「靜態」的商業模式，較難體現其動態演化的過程。'], overlooked_aspects:['**要素間的邏輯鏈:** 新手常只是填滿格子，但畫布的精髓在於檢視九個要素之間是否形成一個邏輯自洽、可持續的價值創造與獲取系統。'], optimization:['**結合價值主張畫布:** 在設計「價值主張」與「客戶細分」時，使用更聚焦的價值主張畫布來深化思考。','**故事化呈現:** 將完成的畫布用一個「故事」串連起來，可以更有效地進行溝通與討論。']},
+
+            // STAGE 2.5: 策略選擇 (選)
+            { stage: '2.5', id: 'generic_strategies', name: '波特一般性策略', author: 'Michael E. Porter', year: '1980', intro: '提出企業獲得競爭優勢的三種基本策略：**成本領導**（成為產業中成本最低的生產者）、**差異化**（提供獨一無二的產品或服務）、以及**集中化**（專注於某個特定的市場區隔）。', prerequisites:['需要先透過五力分析、價值鏈分析等工具，對產業結構與自身能力有清晰的了解。'], limitations:['**策略選項過於簡化:** 現實中的成功策略往往是成本領導與差異化的混合體。','**「夾在中間」的風險:** 波特警告，如果企業無法在三者中擇一，就可能陷入「夾在中間」(stuck in themiddle)的困境，兩頭不到岸。'], overlooked_aspects:['**顧客價值:** 模型更多是從企業競爭的角度出發，較少直接從「為顧客創造何種價值」的角度切入。'], optimization:['**結合價值創新視角:** 思考如何同時追求差異化與低成本（如藍海策略），打破傳統的取捨關係。','**動態調整:** 企業的策略定位並非一成不變，需要根據市場變化與自身發展階段進行動態調整。']},
+            { stage: '2.5', id: 'innovation_efficiency', name: '創新與效率的策略取捨', author: 'Michael E. Porter', year: '1996', intro: '波特在其文章《什麼是策略？》中提出的核心觀點，指出**營運效率 (Operational Effectiveness)** 與 **策略定位 (Strategic Positioning)** 是截然不同的兩件事。營運效率是「把事情做對」，策略定位是「做對的事情」。企業必須在創造獨特價值的「創新」與在既定軌道上追求「效率」之間做出根本性的取捨。', prerequisites:['對策略的本質有深刻的理解。'], limitations:['**概念性強，操作性弱:** 是一個高度抽象的哲學思辨，而非具體的分析工具。','**忽略了「雙元能力」:** 現代管理理論（如雙元型組織）認為，卓越的企業能夠同時兼顧創新與效率。'], overlooked_aspects:['**生產力邊界(Productivity Frontier):** 波特用此概念來視覺化產業中所有最佳實踐的總和。追求營運效率只是幫助你達到邊界，而策略創新則是將整個邊界向外推移。'], optimization:['**作為內部溝通工具:** 用此概念來澄清組織內部對於「策略」的混淆，避免將單純的流程改善或成本削減誤當作策略。']},
+            { stage: '2.5', id: 'strat_explicit_coop', name: '明瞭合作', author: '通用策略術語', year: 'N/A', intro: '指企業間公開、正式地達成合作協議，共同追求特定目標。常見形式包括成立合資公司、技術授權、共同開發、策略聯盟、瓜分市場、共同銷售通路等。', prerequisites:['合作雙方需要有明確的共同利益與信任基礎。'], limitations:['**法律風險:** 某些合作形式（如固定價格、瓜分市場）可能涉及壟斷與不公平競爭的法律風險。','**協調成本高:** 跨公司的合作需要大量的溝通與協調成本。'], overlooked_aspects:['**權力不對等:** 合作關係中，規模較大或掌握關鍵資源的一方可能佔據主導地位，導致利益分配不均。'], optimization:['**設計清晰的治理結構:** 在合作協議中明確界定雙方的權利、義務、決策機制與退出機制。']},
+            { stage: '2.5', id: 'strat_collusion', name: '合謀策略', author: '通用策略術語', year: 'N/A', intro: '指產業內的少數寡占企業，私下、非正式地協調行動（如價格、產量），以限制競爭、抬高價格、共同獲取超額利潤。常見形式包括價格領導（由一家主導，其餘跟進）、訊息交換等。', prerequisites:['通常發生在只有少數幾家大型企業的寡占市場。'], limitations:['**高度違法:** 在絕大多數國家，合謀都是嚴重違反反壟斷法的行為，面臨巨額罰款與法律制裁。','**內部不穩定:** 合謀協議沒有法律約束力，任何成員都可能為了自身利益而偷偷背叛（如偷偷降價搶市佔）。'], overlooked_aspects:['**偵測與嚇阻:** 各國反壟斷機構會積極偵測市場上的合謀行為，並設有「窩裡反條款」鼓勵內部成員舉報。'], optimization:['**（從反壟斷角度）監測市場信號:** 監測產業內價格變動是否高度一致、是否存在可疑的訊息交換等，是政府機構優化監管的方式。']},
+            { stage: '2.5', id: 'strat_choice_vertical_horizontal', name: '垂直/水平競爭策略', author: '通用策略術語', year: 'N/A', intro: '分析企業在價值鏈上的位置，以及與同業間的關係，以決定採取**垂直整合/分拆**，或**水平擴張/合作**的策略。<br>**垂直策略**關注供應鏈的控制（向上游整合供應商，或向下游整合通路）。<br>**水平策略**關注與同業的關係（收購同業擴大規模，或與同業合作）。', prerequisites:['需要對產業的價值鏈有清晰的描繪。'], limitations:['**垂直整合的風險:** 可能導致組織僵化，對市場變化反應遲鈍。','**水平擴張的風險:** 可能因文化差異導致整合失敗，且可能引發反壟斷審查。'], overlooked_aspects:['**虛擬整合:** 透過緊密的策略聯盟與資訊系統共享，企業可以在不進行股權收購的情況下，達到類似垂直整合的效果。'], optimization:['**模組化(Modularity):** 思考價值鏈的哪些環節可以標準化、模組化，從而決定哪些環節應自製、哪些應外包。']},
+            { stage: '2.5', id: 'strat_choice_barrier', name: '進入阻絕策略', author: '通用策略術語', year: 'N/A', intro: '指現有企業採取各種行動，建立結構性障礙，以提高潛在進入者的門檻，嚇阻其進入市場，從而保護自身的長期利潤。', prerequisites:['現有企業需要擁有某些資源或市場地位優勢。'], limitations:['**可能引發反壟斷審查:** 某些阻絕手段（如掠奪性定價）可能是非法的。','**無法完全阻絕:** 顛覆性創新可能從意想不到的角度繞過現有障礙。'], overlooked_aspects:['**顧客鎖定成本(Switching Costs):** 建立高昂的顧客轉換成本（如蘋果的生態系），是有效且合法的進入障礙。'], optimization:['**建立多層次障礙:** 不要只依賴單一障礙，而是建立由品牌、專利、規模、通路、顧客鎖定等多重因素構成的綜合性壁壘。']},
+            { stage: '2.5', id: 'strat_choice_differentiation', name: '差異化策略', author: 'Michael E. Porter', year: '1980', intro: '透過在產品、服務、品牌形象、顧客體驗等方面，提供被顧客認為是獨一無二的價值，從而建立顧客忠誠度、降低價格敏感性，並獲得高於平均水平的利潤。', prerequisites:['需要對顧客需求有深刻的洞察。','需要有強大的研發、行銷或品牌管理能力。'], limitations:['**成本過高:** 創造差異化通常需要較高的成本投入。','**模仿風險:** 成功的差異化很快會被競爭對手模仿。','**顧客認知:** 企業自認為的差異化，顧客不一定認同或願意為此支付溢價。'], overlooked_aspects:['**無形差異化:** 除了有形的產品功能，品牌故事、社群歸屬感等無形因素也是差異化的重要來源。'], optimization:['**持續創新:** 差異化不是靜態的，必須透過持續的創新來維持獨特性。','**結合價值鏈分析:** 找出價值鏈中哪些獨特的活動是支撐差異化的根源。']},
+            { stage: '2.5', id: 'strat_choice_price', name: '價格競爭策略', author: '通用策略術語', year: 'N/A', intro: '透過各種手段在市場上取得價格優勢，以吸引對價格敏感的顧客。其基礎通常是**成本領導**，即擁有比競爭對手更低的成本結構。常見手段包括規模經濟、經驗曲線、流程優化等。', prerequisites:['必須有可持續的成本優勢作為支撐，否則價格戰無法持久。'], limitations:['**利潤微薄:** 價格戰會嚴重侵蝕產業的整體利潤。','**品牌形象損害:** 長期的價格競爭可能導致品牌被廉價化。','**惡性循環:** 容易引發競爭對手跟進，陷入無止境的殺價循環。'], overlooked_aspects:['**價值與價格的區別:** 低價不等於低價值。成功的價格競爭者（如IKEA、Costco）通常是在提供可接受品質的前提下，實現極致的成本效率。'], optimization:['**價值鏈重構:** 尋找從根本上改變成本結構的機會，而非僅僅在現有流程上進行小幅改善。']},
+            
+            // STAGE 3: 決策執行
+            { stage: '3', id: 'decision_matrix', name: '決策矩陣', author: 'Stuart Pugh (Pugh Matrix)', year: '1980s', intro: '一個系統性的決策輔助工具，透過列出多個待選方案，設定多個評估標準，並對各標準進行加權評分，最終計算出每個方案的總分，以進行排序與選擇。', prerequisites:['需要有數個清晰的待選方案。','決策團隊需要對評估標準及其相對重要性達成共識。'], limitations:['**權重與評分的主觀性:** 標準的選擇、權重的設定、以及各方案的評分都帶有主觀性。','**可能忽略質化因素:** 對於難以量化的因素（如團隊士氣、品牌形象）較難處理。','**產生「虛假精確」:** 精確的數字結果可能掩蓋了其背後的主觀假設，讓人過度相信其客觀性。'], overlooked_aspects:['**標準的獨立性:** 應盡量選擇相互獨立的評估標準，避免重複計算同一項優點。'], optimization:['**德爾菲法:** 邀請多位專家匿名對權重與分數進行評估，再取平均值，以降低個人偏誤。','**敏感性分析:** 嘗試調整不同標準的權重，觀察總分排序是否發生顯著變化，以檢驗決策的穩健性。']},
+            { stage: '3', id: 'cba', name: '成本效益分析 (CBA)', author: 'Jules Dupuit', year: '1848', intro: '一種經濟決策評估方法，旨在將一個專案或決策的所有預期成本和效益，盡可能轉化為貨幣價值，並進行比較，以判断其是否值得投資。如果總效益大於總成本，則該方案被認為是可行的。', prerequisites:['需要能夠盡可能全面地識別出專案所涉及的所有成本與效益。'], limitations:['**無形因素量化困難:** 對於社會、環境、倫理等無形效益或成本（如空氣品質改善、品牌聲譽提升），很難給出公允的貨幣價值。','**預測的不確定性:** 分析結果高度依賴對未來成本與效益的預測，而這些預測充滿不確定性。'], overlooked_aspects:['**分配的公平性問題:** CBA 關注的是總效益是否大於總成本，但未考慮到這些成本與效益如何在不同群體之間分配，可能忽略了公平正義的問題。'], optimization:['**進行敏感性分析:** 測試不同的假設（如貼現率、效益估值）對最終結果的影響。','**納入質化描述:** 對於無法量化的因素，應以質化描述的方式進行補充說明，而非完全忽略。']},
+            { stage: '3', id: 'mcda', name: '多準則決策分析 (MCDA)', author: 'T. Saaty, B. Roy (主要發展者)', year: '1970s', intro: '一套用於在面對多個、且常常相互衝突的準則時，對備選方案進行評估與排序的系統性方法。相較於CBA，MCDA可以更好地處理非貨幣化的、質化的評估準則。', prerequisites:['決策問題的結構（目標、準則、方案）需要被清晰地定義。'], limitations:['**過程複雜:** 某些MCDA方法（如AHP）的計算過程相對複雜，需要軟體輔助。','**對輸入數據敏感:** 準則權重的微小變化可能導致最終排序的顯著改變。'], overlooked_aspects:['**準則的選擇:** 選擇哪些評估準則，本身就已經隱含了決策者的價值判斷。'], optimization:['**群體決策:** 讓多位利害關係人共同參與準則設定與權重分配，使決策過程更具公信力。','**分階段應用:** 在初期篩選方案時使用簡單の方法，在最終決選時再使用較複雜的方法。']},
+            { stage: '3', id: 'decision_tree', name: '決策樹分析', author: 'Morgan, Sonquist', year: '1960s', intro: '一種將決策問題視覺化的分析工具，使用樹狀結構來呈現**決策點**（方形節點）、**不確定性事件**（圓形節點）及其**發生機率**，以及各種可能路徑下的最終**結果**。透過從後往前反向計算每個節點的「期望值」，可以輔助決策者選擇期望回報最高的方案。', prerequisites:['需要能夠估算不確定性事件的發生機率與不同結果的收益值。'], limitations:['**機率與收益估算困難:** 在現實中，準確估計機率與收益值是非常困難的。','**容易過於複雜:** 如果決策步驟和不確定性因素過多，決策樹會變得非常龐大而難以管理。','**假設風險中性:** 期望值計算假設決策者是風險中性的，未考慮到決策者對風險的趨避程度。'], overlooked_aspects:['**非財務指標的納入:** 雖然通常用貨幣計算期望值，但也可以將結果定義為其他指標（如市場份額、顧客滿意度）。'], optimization:['**敏感性分析:** 分析機率或收益值的變化對最終決策的影響。','**結合蒙地卡羅模擬:** 對於不確定性高的變數，使用模擬的方式來產生機率分佈，使結果更穩健。']},
+            { stage: '3', id: 'real_options', name: '實質選擇權分析', author: 'Stewart Myers', year: '1977', intro: '一種應用金融選擇權（如買權、賣權）的定價理論，來評估充滿不確定性與管理彈性的策略投資決策（如分階段研發、擴建工廠）。它認為，一個充滿不確定性的投資機會，其價值不僅包含傳統淨現值(NPV)，還包含了一系列未來決策的「選擇權價值」（如延遲、擴張、放棄的權利）。', prerequisites:['適用於高不確定性、分階段、且管理者有決策彈性的專案。'], limitations:['**複雜度與主觀性:** 參數（如波動率）的估計非常困難且主觀，需要深厚的財金背景。','**溝通困難:** 其複雜的數學模型使得分析結果很難向非專業的管理者進行溝通。'], overlooked_aspects:['**放棄選擇權的價值:** 傳統NPV分析中，放棄專案意味著失敗；但在選擇權分析中，「能夠在情況不利時及時止損」的權利本身就是有價值的。'], optimization:['**作為思維框架:** 即使不進行複雜的計算，實質選擇權的「思維方式」本身也極具價值，它促使管理者去識別並創造決策的彈性。','**決策樹輔助:** 使用決策樹來簡化並視覺化選擇權的結構。']},
+            { stage: '3', id: 'synergy', name: '綜效分析', author: 'Igor Ansoff (普及概念)', year: '1960s', intro: '在企業併購或業務整合��情境下，評估兩個或多個業務單位合併後，能否創造出「1+1 > 2」的效果。綜效可分為**營收綜效**（如交叉銷售）、**成本綜效**（如集中採購、精簡重疊部門）、以及**財務綜效**（如降低資金成本）。', prerequisites:['需要對被整合的業務有深入的了解。'], limitations:['**營收綜效被高估:** 營收綜效通常難以實現，在評估時常被過度樂觀地高估。','**整合成本被低估:** 實際的整合過程（如系統對接、文化融合）會產生大量的隱形成本，常被低估。','**「負綜效」的風險:** 如果整合不當，可能導致組織內耗、人才流失，產生「1+1 < 2」的負面效果。'], overlooked_aspects:['**文化盡職調查:** 在併購前，除了財務與法律的盡職調查，對雙方企業文化的差異進行評估也至關重要。'], optimization:['**保守估計:** 在進行量化分析時，應採取相對保守的假設，特別是對於營收綜效。','**成立專職整合團隊(PMI):** 成立一個專門負責併購後整合的團隊，以確保綜效的落地。']},
+            { stage: '3', id: 'bcg', name: 'BCG 矩陣', author: 'Bruce Henderson (BCG創辦人)', year: '1970s', intro: '一個經典的事業組合管理工具，透過「相對市場份額」和「市場增長率」兩個維度，將公司的各個事業單位(SBU)劃分為**明星(Stars)、金牛(Cash Cows)、問題(Question Marks)、敗犬(Dogs)**四類，並據此提出不同的策略建議（如投資、維持、收割、放棄）。', prerequisites:['公司需要有多個可明確劃分的事業單位。','需要有可靠的市場份額與市場增長率數據。'], limitations:['**維度過於簡化:** 市場吸引力不僅僅是增長率，市場份額高也不等於一定能獲利。','**市場定義困難:** 如何界定「市場」的範圍，會極大影響分析結果。','**忽略協同效應:** 將各事業單位視為獨立個體，忽略了它們之間可能存在的綜效。'], overlooked_aspects:['**資源流動:** 模型的核心邏輯是將「金牛」事業產生的現金，投資到「問題」事業中，以期將其培養成未來的「明星」。'], optimization:['**使用升級版工具(GE矩陣):** GE-麥肯錫矩陣使用更複雜的複合指標，能提供更細緻的分析。','**動態路徑規劃:** 分析事業單位在矩陣中可能的移動路徑，而非僅看當前的靜態位置。']},
+            { stage: '3', id: 'ge_mckinsey', name: 'GE-麥肯錫矩陣', author: 'McKinsey & Co. (for GE)', year: '1970s', intro: 'BCG矩陣的升級版，它使用兩個更全面的複合指標：**產業吸引力**（綜合了市場規模、增長率、獲利潛力等多個因素）和**業務單位實力**（綜合了市場份額、品牌、技術、管理能力等多個因素），將事業單位放入一個九宮格中，並提供更細緻的策略建議（如增長、選擇性投資、收割）。', prerequisites:['需要大量的內外部數據來對各個子指標進行評分。'], limitations:['**指標主觀性強:** 各個子指標的選擇與權重設定，都帶有很強的主觀性。','**過程複雜:** 相較於BCG矩陣，數據收集與評分過程更為複雜。'], overlooked_aspects:['**團隊共識的價值:** 這個工具最大的價值可能不在於最終的結果，而在於引導管理團隊透過討論，對「什麼是好的產業」和「什麼是自身的核心實力」達成共識。'], optimization:['**標準化評分流程:** 建立一套清晰、標準化的評分指南，以降低評分過程中的隨意性。','**情境分析結合:** 結合情境規劃，分析在不同的未來情境下，各個產業的吸引力會如何變化。']},
+            { stage: '3', id: 'bsc', name: '平衡計分卡', author: 'R. Kaplan, D. Norton', year: '1992', intro: '一個策略績效管理工具，旨在將組織的願景與策略，從**財務、顧客、內部流程、學習與成長**四個構面轉化為一系列可衡量的績效指標(KPIs)，從而確保策略的有效執行。', prerequisites:['組織必須先有清晰的願景與策略。','需要高層管理者的強力支持與推動。'], limitations:['**導入過程複雜:** 建立一套好的平衡計分卡需要耗費大量時間與精力。','**可能淪為指標管理的陷阱:** 如果過度關注指標本身，而忽略了背後的策略意圖，可能導致「為達標而達標」的本末倒置。'], overlooked_aspects:['**指標間的因果關係:** 平衡計分卡的精髓在於描繪四個構面指標之間的因果關係（策略地圖），但這一步最難也最容易被忽略。'], optimization:['**作為策略溝通工具:** 不僅將其視為績效考核工具，更要將其作為向全體員工溝通策略方向的視覺化語言。','**與預算和薪酬掛鉤:** 將平衡計分卡的結果與資源分配及員工激勵機制連結，才能真正驅動行為改變。']},
+            { stage: '3', id: 'lewin_change', name: '李溫三階段變革模型', author: 'Kurt Lewin', year: '1940s', intro: '一個經典的組織變革模型，將變革的過程比擬為冰塊的形態轉變，分為三個階段：**解凍(Unfreezing)**，動搖現有狀態，創造變革的需求；**改變(Changing)**，導入新的行為、流程或結構；**再結凍(Refreezing)**，將新的狀態穩定下來，使其成為常態。', prerequisites:['適用於相對穩定環境下的計畫性變革。'], limitations:['**過於簡化與線性:** 模型假設變革是一個平穩、線性的過程，忽略了現實中變革的複雜性與反覆性。','**「再結凍」的挑戰:** 在今天快速變化的環境下，「再結凍」可能反而會阻礙組織的持續學習與適應能力。'], overlooked_aspects:['**心理層面的重要性:** 「解凍」階段的關鍵在於克服員工的心理抗拒與既得利益者的阻力，這通常是變革中最困難的部分。'], optimization:['**結合更細緻的模型(Kotter):** 將科特八步驟模型套入三個階段中，可以獲得更具操作性的行動指南。','**建立持續學習的文化:** 用「持續改進」的理念取代「再結凍」，強調變革是一個永不停止的過程。']},
+            { stage: '3', id: 'kotter_change', name: '科特八步驟變革模型', author: 'John P. Kotter', year: '1995', intro: '提供一套引導組織成功變革的八步驟路線圖，從建立急迫感開始，到最終將變革深植於文化之中，是一個系統性、操作性很強的變革管理框架。', prerequisites:['變革的發起者需要有足夠的權力與影響力。'], limitations:['**按部就班的假設:** 模型假設變革是一個線性的、由上而下的過程，可能不適用於需要快速迭代、由下而上的敏捷式變革。','**耗時較長:** 完整走完八個步驟可能需要很長的時間。'], overlooked_aspects:['**領導聯盟的品質:** 第二步「成立領導聯盟」不僅是找一群高管，關鍵在於這個聯盟是否具備足夠的信譽、專業、領導力與權力。'], optimization:['**建立變革故事:** 除了理性的數據與願景，更要創造一個能引發情感共鳴的「變革故事」，以克服員工的變革抗拒。','**網絡化領導:** 除了正式的領導聯盟，也要識別並動員組織中的非正式意見領袖，形成更廣泛的支持網絡。']},
+            { stage: 'clear_component', id: 'clear_c', name: 'CLEAR: Context (情境)', author: '林益全', year: '2021', intro: '情境是所有決策的起點。核心在於**看清所處環境與全局**，避免用單一的、線性的故事來簡化複雜的現實。這一步的目標是建立一個更完整、更客觀的現實地圖。', howTo:['**1. 蒐集資訊與事實：** 廣泛蒐集關於當前狀況的客觀數據、關鍵事件、各方說法等。<br>**2. 拆解因果邏輯：** 分析各個事實之間的關聯，找出背後的驅動因素與系統結構。<br>**3. 預判未來走向：** 基於當前的邏輯，推演幾種可能的未來走向，並思考「如果…會怎麼樣？」'], limitations:['**故事陷阱:** 大腦天生會在資訊不完整時自動「補齊故事」，容易產生誤判。', '**確認偏誤:** 人們傾向於尋找支持自己既有觀點的資訊。'], optimization:['**尋求反方意見:** 主動向持反對意見的人討教，挑戰自己的假設。', '**情境意識三層次:** 運用 Endsley 的情境意識理論，確保思考的完整性：感知要素(Perception) -> 理解現況(Comprehension) -> 預測未來(Projection)。']},
+            { stage: 'clear_component', id: 'clear_l', name: 'CLEAR: Listen (傾聽)', author: '林益全', year: '2021', intro: '傾聽的核心是一種「心智理論」能力：**理解他人意圖，避免自我閉塞**。這不僅是聽對方說了什麼，更是要去理解對手、夥伴、客戶的目標、壓力與未說出口的需求，並想像他們如何看待我們的行動。', howTo:['**1. 換位思考：** 嘗試站在對方的角度，寫下他們可能的目標、資源與限制。<br>**2. 區分立場與利益：** 區分對方表面的「立場」（我想要什麼）與深層的「利益」（我為什麼想要）。<br>**3. 尋求多元觀點：** 主動諮詢組織內外的不同聲音，特別是那些敢於提出反對意見的人。'], limitations:['**情緒干擾:** 自己的情緒或對他人的成見，會扭曲對資訊的解讀。', '**資訊不對稱:** 永遠無法完全掌握他人的所有資訊和真實意圖。'], optimization:['**在談判中創造選項:** 向對方展示「我們還有其他選擇」，可以擴大談判空間，並從對方的反應中窺見其真實的利益所在。', '**建立反對者顧問團:** 制度化地尋求批判性意見，避免高層決策的同溫層效應。']},
+            { stage: 'clear_component', id: 'clear_e', name: 'CLEAR: Explore (探索)', author: '林益全', year: '2021', intro: '探索的核心是「情境規劃法」：**繪製多方案地圖，想像最好與最壞**。在不確定的環境下，不應追求單一的「正確答案」，而是要為幾種可能的未來，都做好準備。', howTo:['**1. 定義關鍵不確定性：** 找出對未來影響最大、但結果最不確定的1-2個關鍵變數。<br>**2. 描繪情境故事：** 根據關鍵變數的不同組合，建構幾種可能發生的未來情境（例如：最佳情境、最壞情境、最可能情境）。<br>**3. 直面最壞結果：** 詳細推演在最壞情境下會發生什麼，以及我們該如何應對。這個心理演練能極大降低真實發生時的恐慌與創傷反應，並提升行動的勇氣。'], limitations:['**過度樂觀/悲觀:** 人們在想像未來時，容易傾向於極端，而忽略了中間地帶。', '**分析癱瘓:** 過多的情境探索可能導致猶豫不決，錯失行動時機。'], optimization:['**壓力測試:** 將「最壞情境」的推演制度化，作為重大決策前的標準流程。', '**制定應對預案:** 為每個情境都制定好應對預案，並設定觸發該預案的「領先指標」。']},
+            { stage: 'clear_component', id: 'clear_a', name: 'CLEAR: Act (行動)', author: '林益全', year: '2021', intro: '行動的核心不是「做什麼」，而是「何時做」。在資訊不完整但方向相對明確時，**必須在正確的時機果斷出手**。好的決策者不是不做錯決定，而是在對的時候敢於下注。', howTo:['**1. 慢慢看，快速動：** 在前期花費較長時間進行情境分析與探索，但一旦關鍵訊號出現，就能比競爭對手更快地採取行動。<br>**2. 判斷資訊的邊際效益：** 當你發現蒐集到的新資訊價值越來越小，或者你只是在用新資訊來驗證舊結論時，就是該行動的時刻。<br>**3. 採用「最不壞」原則：** 在時間壓力與高度不確定性下，有時最佳選擇是那個最能「避免災難性後果」的方案，而非理論上回報最高的方案。'], limitations:['**沉沒成本謬誤:** 過往的投入可能讓人不願意行動或改變方向。', '**時機判斷困難:** 何謂「關鍵訊號」往往充滿模糊性，需要經驗與直覺。'], optimization:['**設定行動觸發點:** 事先定義好，當某個領先指標達到某個數值時，就必須採取特定行動。', '**小步快跑，快速迭代:** 將大的行動拆解成一系列的小規模實驗，快速測試市場反應並獲取回饋，以修正後續行動。']},
+            { stage: 'clear_component', id: 'clear_r', name: 'CLEAR: Review (檢視)', author: '林益全', year: '2021', intro: '決策是一個動態調整的過程，而非一次性的事件。檢視的核心是**持續反思與修正，避免不當堅持**。成功者與失敗者的區別，往往在於是否擁有誠實面對錯誤並及時修正的勇氣。', howTo:['**1. 設計退出信號：** 在行動開始前，就事先定義好「退出」或「轉向」的客觀標準。例如，三個月後若新產品的用戶留存率未達到X%，就必須重新評估。<br>**2. 定期複盤(After Action Review)：** 定期召開會議，誠實地對比行動的「預期結果」與「實際結果」，並分析產生差距的原因。<br>**3. 價值觀檢視：** 更深層次地反思，當前的行動與策略，是否仍然符合個人或組織最核心的價值觀。'], limitations:['**過度堅持:** 將「堅毅」與「固執」混為一談，即使看到明確的失敗信號仍不願退出。', '**自我辯護:** 人們傾向於為自己過去的決策找理由，而不是客觀地評估其結果。'], optimization:['**建立「殺手會議」:** 定期召開專門討論是否該「終止」某個專案的會議，並鼓勵與專案無關的成員提出反對意見。', '**將價值觀寫下來:** 將個人或組織的核心價值觀明確化，並在重大決策的檢視會議上大聲朗讀，作為最高準則。']},
+        ];
+    };
+    
+    // Helper Functions
+    const formatText = (text) => {
+        if (!text) return '';
+        let formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong class="font-bold text-indigo-700">$1</strong>');
+        return formatted.replace(/<br>/g, '<br class="my-1">');
+    };
+
+    const renderDiagram = (tool) => {
+        if (!tool.viz) return '';
+        let html = '';
+        switch(tool.viz) {
+            case 'soft_diagram':
+                html = `
+                <div>
+                    <h3 class="modal-section-title">S.O.F.T. 互動圖解與耦合分析</h3>
+                    <div class="max-w-2xl mx-auto p-4 border rounded-lg bg-gray-50">
+                        <p class="text-center text-sm text-gray-500 mb-4">點擊下方節點或連結，查看對應解析。</p>
+                        <div class="grid grid-cols-3 grid-rows-3 gap-x-2 gap-y-1 items-center justify-center">
+                            <div data-soft-id="f" class="soft-node tool-card row-start-1 col-start-1 w-full h-20 flex items-center justify-center bg-red-100 text-red-800 border-2 border-red-200 rounded-lg shadow-sm"><span class="font-bold text-base md:text-lg text-center">Finance<br>(財務)</span></div>
+                            <div class="row-start-1 col-start-2 text-center"><span class="soft-connector-text tool-card text-gray-500 text-sm" data-soft-combo="S+F">投資回報</span></div>
+                            <div data-soft-id="s" class="soft-node tool-card row-start-1 col-start-3 w-full h-20 flex items-center justify-center bg-blue-100 text-blue-800 border-2 border-blue-200 rounded-lg shadow-sm"><span class="font-bold text-base md:text-lg text-center">Strategy<br>(策略)</span></div>
+                            <div class="row-start-2 col-start-1 text-center rotate-90"><span class="soft-connector-text tool-card text-gray-500 text-sm" data-soft-combo="F+T">前沿技術</span></div>
+                            <div class="row-start-2 col-start-2 flex justify-around items-center">
+                                <span class="soft-connector-text tool-card text-gray-500 text-sm transform -rotate-45" data-soft-combo="S+T">研發卡位</span>
+                                <span class="soft-connector-text tool-card text-gray-500 text-sm transform rotate-45" data-soft-combo="F+O">激勵機制</span>
+                            </div>
+                            <div class="row-start-2 col-start-3 text-center -rotate-90"><span class="soft-connector-text tool-card text-gray-500 text-sm" data-soft-combo="S+O">併購整合</span></div>
+                            <div data-soft-id="t" class="soft-node tool-card row-start-3 col-start-1 w-full h-20 flex items-center justify-center bg-green-100 text-green-800 border-2 border-green-200 rounded-lg shadow-sm"><span class="font-bold text-base md:text-lg text-center">Technology<br>(技術)</span></div>
+                            <div class="row-start-3 col-start-2 text-center"><span class="soft-connector-text tool-card text-gray-500 text-sm" data-soft-combo="T+O">組織用人</span></div>
+                            <div data-soft-id="o" class="soft-node tool-card row-start-3 col-start-3 w-full h-20 flex items-center justify-center bg-yellow-100 text-yellow-800 border-2 border-yellow-200 rounded-lg shadow-sm"><span class="font-bold text-base md:text-lg text-center">Organization<br>(組織)</span></div>
+                        </div>
+                    </div>
+                    <div id="soft-info-modal" class="mt-4 p-4 bg-indigo-50 border-t-4 border-indigo-500 rounded-b-lg text-indigo-900 min-h-[80px]">
+                       <p class="text-center text-sm">請點擊互動圖解中的元素進行探索。</p>
+                    </div>
+                    <div class="mt-6 space-y-4">
+                        <div>
+                            <h4 class="soft-combo-title">【三維耦合分析】</h4>
+                            <p>當三個維度協同作用時，企業將產生更複雜的競爭優勢。</p>
+                            <p><strong>S+O+F (策略+組織+財務):</strong> 常用於分析「併購驅動的增長」。一個清晰的併購策略(S)，需要有能夠整合不同文化的組織能力(O)，以及能夠支撐交易並評估綜效的財務模型(F)配合。</p>
+                            <p><strong>S+T+O (策略+技術+組織):</strong> 體現於「技術驅動的轉型」。企業若想轉型為科技公司(S)，不僅要有核心技術(T)，更需要建立一個能吸引並留住頂尖技術人才的組織文化與架構(O)。</p>
+                        </div>
+                        <div>
+                            <h4 class="soft-combo-title">【四維耦合分析】</h4>
+                            <p><strong>S+O+F+T (策略+組織+財務+技術):</strong> 這是企業運營的最高境界，代表一個完美協同的有機體。例如，蘋果公司能夠持續推出顛覆性產品，正是因為其追求極致體驗的策略(S)、由設計驅動的保密型組織(O)、能夠支撐鉅額研發與行銷的強大現金流(F)、以及在軟硬體整合上的頂尖技術(T)四者完美耦合的結果。</p>
+                        </div>
+                    </div>
+                </div>`;
+                break;
+        }
+        return html;
+    };
+
+
+    const renderToolsForStage = (stageId) => {
+        const containerId = `stage-${stageId.toString().replace('.', '-')}-tools`;
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        
+        const tools = appData.tools.filter(t => t.stage === stageId.toString());
+
+        container.innerHTML = tools.map(tool => `
+            <div data-tool-id="${tool.id}" class="tool-card bg-white p-5 rounded-lg shadow-lg flex flex-col justify-between h-full hover:shadow-xl">
+                <div>
+                    <h3 class="font-bold text-lg text-gray-900">${tool.name}</h3>
+                    <p class="text-gray-600 text-sm mt-2">${(tool.intro || '').split('**').join('').substring(0, 55)}...</p>
+                </div>
+                <div class="text-right mt-4 text-indigo-600 font-semibold text-sm">查看詳情 →</div>
+            </div>
+        `).join('');
+    };
+    
+    const updateView = () => {
+        navItems.forEach(nav => nav.classList.toggle('active', nav.dataset.stage === state.currentStage));
+        stageSections.forEach(sec => sec.classList.toggle('active', sec.id === `stage-${state.currentStage.replace('.','-')}`));
+    };
+
+    const showModal = (tool) => {
+        modalContent.innerHTML = `
+            <button id="close-modal" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 text-3xl z-10">&times;</button>
+            <div class="pr-8">
+                <h2 class="text-3xl font-bold text-indigo-800 mb-1">${tool.name}</h2>
+                <p class="text-sm text-gray-500 mb-6">${tool.author || ''}${tool.year ? `, ${tool.year}` : ''}</p>
+            </div>
+            <div class="space-y-8 mt-4">
+                 <div>
+                    <h3 class="modal-section-title">介紹</h3>
+                    <p class="text-gray-700 leading-relaxed">${formatText(tool.intro)}</p>
+                </div>
+                ${(tool.howTo || []).length > 0 ? `
+                <div>
+                    <h3 class="modal-section-title">怎麼使用</h3>
+                    <div class="space-y-3 text-gray-700 leading-relaxed">
+                        ${tool.howTo.map(item => `<p>${formatText(item)}</p>`).join('')}
+                    </div>
+                </div>` : ''}
+                ${(tool.prerequisites || []).length > 0 ? `
+                <div>
+                    <h3 class="modal-section-title">前提條件</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 leading-relaxed">${tool.prerequisites.map(item => `<li>${formatText(item)}</li>`).join('')}</ul>
+                </div>` : ''}
+                ${(tool.limitations || []).length > 0 ? `
+                <div>
+                    <h3 class="modal-section-title">使用上的限制</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 leading-relaxed">${tool.limitations.map(item => `<li>${formatText(item)}</li>`).join('')}</ul>
+                </div>` : ''}
+                ${(tool.overlooked_aspects || []).length > 0 ? `
+                <div>
+                    <h3 class="modal-section-title">容易忽略的角度</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 leading-relaxed">${tool.overlooked_aspects.map(item => `<li>${formatText(item)}</li>`).join('')}</ul>
+                </div>` : ''}
+                ${(tool.optimization || []).length > 0 ? `
+                <div>
+                    <h3 class="modal-section-title">優化該工具的切入點</h3>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 leading-relaxed">${tool.optimization.map(item => `<li>${formatText(item)}</li>`).join('')}</ul>
+                </div>` : ''}
+                ${tool.case_study ? `
+                <div>
+                    <h3 class="modal-section-title">${tool.case_study.title}</h3>
+                    <div class="p-4 bg-gray-50 rounded-lg text-gray-800 leading-relaxed border border-gray-200">${formatText(tool.case_study.content)}</div>
+                </div>` : ''}
+                 ${tool.viz ? renderDiagram(tool) : ''}
+            </div>
+        `;
+        modal.classList.remove('hidden');
+        modalBackdrop.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+
+        document.getElementById('close-modal').addEventListener('click', hideModal);
+        
+        if (tool.viz === 'soft_diagram') activateSoftDiagram();
+    };
+
+    const hideModal = () => {
+        modal.classList.add('hidden');
+        modalBackdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+        modalContent.innerHTML = '';
+    };
+
+    const activateSoftDiagram = () => {
+        const infoBox = modalContent.querySelector('#soft-info-modal');
+        if (!infoBox) return;
+        const { softData } = appData;
+        const updateInfo = (data) => {
+            if (!data) return;
+            infoBox.innerHTML = `<h4 class="font-bold text-lg mb-2 text-indigo-800">${data.title}</h4><p>${formatText(data.content)}</p>`;
+        };
+        
+        modalContent.querySelectorAll('.soft-node, .soft-connector-text').forEach(el => {
+            el.addEventListener('click', (e) => {
+                e.stopPropagation(); // Prevent modal from closing if we click inside
+                const id = e.currentTarget.dataset.softId || e.currentTarget.dataset.softCombo;
+                const data = softData[id] || (softData && softData[id.toLowerCase()]);
+                updateInfo(data);
+            });
+        });
+    };
+    
+    // Event Listeners
+    navItems.forEach(nav => {
+        nav.addEventListener('click', (e) => {
+            e.preventDefault();
+            state.currentStage = e.currentTarget.dataset.stage;
+            searchBox.value = '';
+            document.querySelectorAll('.tool-card').forEach(card => card.style.display = 'flex');
+            noResultsMsg.classList.add('hidden');
+            updateView();
+        });
+    });
+
+    document.querySelector('main').addEventListener('click', (e) => {
+        const toolCard = e.target.closest('.tool-card');
+        if (toolCard && toolCard.dataset.toolId) {
+             const tool = appData.tools.find(t => t.id === toolCard.dataset.toolId);
+             if (tool) showModal(tool);
+        }
+    });
+    
+    modalBackdrop.addEventListener('click', hideModal);
+
+    searchBox.addEventListener('input', (e) => {
+        const searchTerm = e.target.value.toLowerCase().trim();
+        let hasResults = false;
+
+        if (searchTerm === '') {
+            noResultsMsg.classList.add('hidden');
+            document.querySelectorAll('.tool-card').forEach(card => card.style.display = 'flex');
+            updateView();
+            return;
+        }
+        stageSections.forEach(sec => sec.classList.add('active'));
+
+        appData.tools.filter(t => t.stage !== 'clear_component').forEach(tool => {
+            const toolElement = document.querySelector(`.tool-card[data-tool-id="${tool.id}"]`);
+            if (toolElement) {
+                const isVisible = tool.name.toLowerCase().includes(searchTerm) || tool.id.toLowerCase().includes(searchTerm);
+                toolElement.style.display = isVisible ? 'flex' : 'none';
+                if (isVisible) hasResults = true;
+            }
+        });
+        
+        noResultsMsg.classList.toggle('hidden', hasResults);
+    });
+
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 200) {
+            backToTopBtn.classList.remove('opacity-0', 'translate-y-4');
+        } else {
+            backToTopBtn.classList.add('opacity-0', 'translate-y-4');
+        }
+    });
+    backToTopBtn.addEventListener('click', () => window.scrollTo(0, 0));
+
+    // Initializer Function
+    const init = () => {
+        initializeData();
+        ['1', '2', '2.5', '3'].forEach(stageId => renderToolsForStage(stageId));
+        updateView();
+    };
+    
+    init();
+});
+</script>
+
+</body>
+</html>
